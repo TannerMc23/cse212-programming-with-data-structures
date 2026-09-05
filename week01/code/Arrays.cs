@@ -8,12 +8,15 @@ public static class Arrays
     /// <returns>array of doubles that are the multiples of the supplied number</returns>
     public static double[] MultiplesOf(double number, int length)
     {
-        // TODO Problem 1 Start
-        // Remember: Using comments in your program, write down your process for solving this problem
-        // step by step before you write the code. The plan should be clear enough that it could
-        // be implemented by another person.
+        /// array of doubles to hold the results.  The size of the array is 'length' which is passed in as a parameter.
+        double[] result = new double[length];
+        /// build the array of multiples of 'number' by multiplying 'number' by the index + 1.  The index starts at 0 so we add 1 to get the correct multiple.
+        for (int i = 0; i < length; i++)
+        {
+            result[i] = number * (i + 1);
+        }
 
-        return []; // replace this return statement with your own
+        return result;
     }
 
     /// <summary>
@@ -25,9 +28,24 @@ public static class Arrays
     /// </summary>
     public static void RotateListRight(List<int> data, int amount)
     {
-        // TODO Problem 2 Start
-        // Remember: Using comments in your program, write down your process for solving this problem
-        // step by step before you write the code. The plan should be clear enough that it could
-        // be implemented by another person.
+        // 1. Find the index where the split will occur.  The split index is the length of the list minus the amount to rotate.
+        // For example, if the list has 9 elements and the amount is 3, then the split index will be 6.  The last 3 elements will be moved to the front of the list.
+        // 2. Get the last amount values from the list.
+        // For example, that would be the values at index 6, 7, and 8.  The values are 7, 8, and 9.
+        // 3. Get all the values before those last values.
+        // For example, that would be the values at index 0, 1, 2, 3, 4, and 5.  The values are 1, 2, 3, 4, 5, and 6.
+        // 4. Clear the list.
+        // 5. Add the last values to the list.
+        // 6. Add the first values to the list after the last values.
+
+        int splitIndex = data.Count - amount;
+
+        List<int> lastPart = data.GetRange(splitIndex, amount);
+        List<int> firstPart = data.GetRange(0, splitIndex);
+
+        data.Clear();
+
+        data.AddRange(lastPart);
+        data.AddRange(firstPart);
     }
 }
