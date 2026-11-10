@@ -11,7 +11,9 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Bob (2), Tim (5), Sue (3) and
     // run until the queue is empty
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, Sue, Tim, Tim
-    // Defect(s) Found: 
+    // Defect(s) Found: // Defect(s) Found: FAILED before the fix. The first person returned was Sue instead of Bob. 
+// PersonQueue.Enqueue inserted at index 0 (front) while Dequeue removed from index 0, so the 
+// queue acted like a stack (LIFO) instead of FIFO. Fixed by using _queue.Add(person) in Enqueue.
     public void TestTakingTurnsQueue_FiniteRepetition()
     {
         var bob = new Person("Bob", 2);
@@ -43,7 +45,9 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Bob (2), Tim (5), Sue (3)
     // After running 5 times, add George with 3 turns.  Run until the queue is empty.
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, George, Sue, Tim, George, Tim, George
-    // Defect(s) Found: 
+    // Defect(s) Found: // Defect(s) Found: FAILED before the fix. Same defect as FiniteRepetition: the first person returned 
+// was Sue instead of Bob because PersonQueue.Enqueue added to the front, so the queue was LIFO. 
+// Fixed by changing Enqueue to _queue.Add(person) so new people go to the back.
     public void TestTakingTurnsQueue_AddPlayerMidway()
     {
         var bob = new Person("Bob", 2);
@@ -85,7 +89,11 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Bob (2), Tim (Forever), Sue (3)
     // Run 10 times.
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, Sue, Tim, Tim
-    // Defect(s) Found: 
+    // Defect(s) Found: // Defect(s) Found: FAILED before the fix. Two defects: (1) the queue was LIFO because 
+// PersonQueue.Enqueue inserted at the front, so Sue came out before Bob; (2) once ordering was 
+// fixed, GetNextPerson only re-queued people with Turns > 1, so Tim (0 turns = infinite) was dropped 
+// after his first turn. Fixed by using Add in Enqueue and re-enqueuing anyone with Turns <= 0 
+// without modifying their Turns value.
     public void TestTakingTurnsQueue_ForeverZero()
     {
         var timTurns = 0;
@@ -116,7 +124,9 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Tim (Forever), Sue (3)
     // Run 10 times.
     // Expected Result: Tim, Sue, Tim, Sue, Tim, Sue, Tim, Tim, Tim, Tim
-    // Defect(s) Found: 
+    // Defect(s) Found: // Defect(s) Found: FAILED before the fix. Same two defects as ForeverZero: (1) LIFO ordering 
+// (Sue returned before Tim), and (2) a person with negative turns (infinite) was never re-added to 
+// the queue. Fixed by changing Enqueue to Add and re-enqueuing Turns <= 0 without changing Turns.
     public void TestTakingTurnsQueue_ForeverNegative()
     {
         var timTurns = -3;
@@ -143,7 +153,8 @@ public class TakingTurnsQueueTests
     [TestMethod]
     // Scenario: Try to get the next person from an empty queue
     // Expected Result: Exception should be thrown with appropriate error message.
-    // Defect(s) Found: 
+    // Defect(s) Found: // Defect(s) Found: No defect found. This test PASSED before and after the fixes. GetNextPerson 
+// already throws InvalidOperationException("No one in the queue.") when the queue is empty.
     public void TestTakingTurnsQueue_Empty()
     {
         var players = new TakingTurnsQueue();
