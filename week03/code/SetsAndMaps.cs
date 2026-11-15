@@ -22,7 +22,20 @@ public static class SetsAndMaps
     public static string[] FindPairs(string[] words)
     {
         // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        var seen = new HashSet<string>();
+    var results = new List<string>();
+
+    foreach (string word in words)
+    {
+        string reversed = new string(new[] { word[1], word[0] });
+
+        if (word != reversed && seen.Contains(reversed))
+            results.Add($"{reversed} & {word}");
+
+        seen.Add(word);
+    }
+
+    return results.ToArray();
     }
 
     /// <summary>
@@ -43,6 +56,12 @@ public static class SetsAndMaps
         {
             var fields = line.Split(",");
             // TODO Problem 2 - ADD YOUR CODE HERE
+            string degree = fields[3].Trim();
+
+        if (degrees.ContainsKey(degree))
+            degrees[degree]++;
+        else
+            degrees[degree] = 1;
         }
 
         return degrees;
@@ -65,10 +84,31 @@ public static class SetsAndMaps
     /// using the [] notation.
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
+{
+    var counts = new Dictionary<char, int>();
+
+    foreach (char c in word1)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        if (c == ' ') continue;
+        char key = char.ToLower(c);
+        counts.TryGetValue(key, out int n);
+        counts[key] = n + 1;
     }
+
+    foreach (char c in word2)
+    {
+        if (c == ' ') continue;
+        char key = char.ToLower(c);
+        if (!counts.TryGetValue(key, out int n) || n == 0)
+            return false;
+        counts[key] = n - 1;
+    }
+
+    foreach (int leftover in counts.Values)
+        if (leftover != 0) return false;
+
+    return true;
+}
 
     /// <summary>
     /// This function will read JSON (Javascript Object Notation) data from the 
@@ -101,6 +141,11 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+        if (featureCollection?.Features == null)
+    return [];
+
+return featureCollection.Features
+    .Select(f => $"{f.Properties.Place} - Mag {f.Properties.Mag}")
+    .ToArray();
     }
 }
